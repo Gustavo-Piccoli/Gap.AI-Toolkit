@@ -5,7 +5,7 @@
 
 > **Idioma / Language:** **Português (PT-BR)** | [English](./README.en.md)
 
-**O que é:** um toolkit de engenharia com agentes de IA: regras de trabalho num `AGENTS.md` universal, 12 skills `gap-*` e um servidor MCP próprio (`review-hub`) para dois agentes revisarem o código um do outro.
+**O que é:** um toolkit de engenharia com agentes de IA: regras de trabalho num `AGENTS.md` universal, 13 skills `gap-*` e um servidor MCP próprio (`review-hub`) para dois agentes revisarem o código um do outro.
 **Para quem:** quem usa **Claude Code** e/ou **Google Antigravity** no **Windows** e quer as mesmas regras e skills nos dois clientes, sem copiar arquivos.
 **Em 2 minutos:** clone o repositório, rode `scripts\Setup-Environment.ps1` e, no Claude Code, digite `/gap-create-plan <o que você quer construir>`.
 
@@ -71,6 +71,7 @@ Exemplo fictício completo em [`examples/todo-api-rate-limit/`](./examples/todo-
 | [`gap-create-skill`](./skills/gap-create-skill/SKILL.md) | Entrevista guiada para criar uma nova skill `gap-*`. |
 | [`gap-create-subagent`](./skills/gap-create-subagent/SKILL.md) | Cria subagentes com privilégio mínimo de tools e escolha de modelo. |
 | [`gap-switch-claude`](./skills/gap-switch-claude/SKILL.md) | Troca a conta ativa do Claude Code via `cswap`. |
+| [`gap-organize-claude`](./skills/gap-organize-claude/SKILL.md) | Organiza as conversas do claude.ai: põe cada conversa no projeto adequado (pelas descrições dos projetos), na seção equivalente da barra lateral e renomeia como `[Projeto] - assunto`, com plano aprovado antes e backup. |
 
 ---
 
@@ -79,7 +80,7 @@ Exemplo fictício completo em [`examples/todo-api-rate-limit/`](./examples/todo-
 | Autoral (este repositório) | De terceiros (usado ou integrado, não incluído aqui) |
 | :--- | :--- |
 | `rules/AGENTS.md` | [superpowers](https://github.com/obra/superpowers) (plugin do Claude Code) |
-| As 12 skills `gap-*` | [mattpocock/skills](https://github.com/mattpocock/skills) |
+| As 13 skills `gap-*` | [mattpocock/skills](https://github.com/mattpocock/skills) |
 | Servidor MCP `review-hub` | `skill-creator` e `modern-web-guidance`, de [anthropics/claude-plugins-official](https://github.com/anthropics/claude-plugins-official) |
 | `scripts/` (bootstrap, vínculo de workspaces, scanner de dados sensíveis, hook) | graphify (pacote `graphifyy` no PyPI), usado pela regra "Graphify First" |
 | `adapters/` (templates de configuração) | [spec-kit](https://github.com/github/spec-kit) e agentchattr, usados pela `gap-fluxo` |
@@ -144,7 +145,7 @@ O repositório convive em máquinas que também acessam ambientes de empresa, en
 ```text
 Gap.AI-Toolkit/
 ├── rules/AGENTS.md                  # regras universais para os agentes
-├── skills/gap-*/                    # 12 skills (Claude Code e Antigravity)
+├── skills/gap-*/                    # 13 skills (Claude Code e Antigravity)
 ├── mcp/review-hub/                  # servidor MCP em Python + testes + pyproject.toml
 ├── adapters/                        # templates de configuração e catálogo de extensões
 ├── scripts/                         # bootstrap, vínculo de workspaces, scanner e hook

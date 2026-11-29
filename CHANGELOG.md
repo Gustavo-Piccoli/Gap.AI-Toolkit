@@ -5,6 +5,7 @@ All notable changes to this project are documented here. The format follows [Kee
 ## [Unreleased]
 
 ### Added
+- `gap-organize-claude` skill: files claude.ai conversations into projects (guided by project descriptions), into the matching sidebar section and renames them `<project> - <topic>`, using an injected browser script (`scripts/claude-org.js`) with a backup, an approved plan and undo helpers. Pinned conversations stay pinned; nothing is deleted.
 - Demo GIF of a `review-hub` session in both READMEs (`docs/assets/demo.gif`).
 
 ### Changed
