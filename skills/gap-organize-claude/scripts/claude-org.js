@@ -64,11 +64,66 @@
     return 'ok';
   }
 
-  // Sidebar section for a project name: "[Work] - Subproject" -> "Work", "Work - Sub" -> "Work".
+  // Project label without brackets: "[Work]" -> "Work", "Work" -> "Work".
   function sectionFor(projectName) {
     const m = projectName.match(/^\s*\[([^\]]+)\]/);
     if (m) return m[1].trim();
     return projectName.split(' - ')[0].trim();
+  }
+
+  // Tag at the start of a title: "[Work/Env] - npm" -> {tag:"Work/Env", parent:"Work", child:"Env", topic:"npm"}.
+  // Returns null when the title has no "[...] - " prefix.
+  function parseTitle(title) {
+    const m = (title || '').match(/^\s*\[([^\]\/]+)(?:\/([^\]\/]+))?\]\s*-\s*(.*)$/);
+    if (!m) return null;
+    const parent = m[1].trim();
+    const child = m[2] ? m[2].trim() : null;
+    return { tag: child ? `${parent}/${child}` : parent, parent, child, topic: m[3].trim() };
+  }
+
+  // Splits a project description into its blocks. Expected layout (one item per line):
+  //   <summary>
+  //   Entra: ...
+  //   Não entra: ...
+  //   Filhos:
+  //   - [Parent/Child]. Entra: ... Não entra: ...
+  //   Desempate: ...
+  // Missing blocks come back empty; the raw text is always kept.
+  function parseDescription(projectName, description) {
+    const text = description || '';
+    const line = (label) => {
+      const m = text.match(new RegExp(`^\\s*${label}:\\s*(.*)$`, 'mi'));
+      return m ? m[1].trim() : '';
+    };
+    const children = [];
+    const childRe = /^\s*-\s*\[([^\]\/]+)\/([^\]]+)\]\.?\s*(.*)$/gm;
+    let m;
+    while ((m = childRe.exec(text))) {
+      const body = m[3];
+      const inc = body.match(/Entra:\s*(.*?)(?=\s*Não entra:|$)/i);
+      const exc = body.match(/Não entra:\s*(.*)$/i);
+      children.push({ tag: `${m[1].trim()}/${m[2].trim()}`, includes: inc ? inc[1].trim() : '', excludes: exc ? exc[1].trim() : '', raw: body.trim() });
+    }
+    return {
+      project: projectName,
+      tag: sectionFor(projectName),
+      summary: text.split('\n')[0].trim(),
+      includes: line('Entra'),
+      excludes: line('Não entra'),
+      children,
+      tieBreak: line('Desempate'),
+      raw: text,
+    };
+  }
+
+  // Everything the classifier needs: one entry per active project with its valid tags.
+  // Each tag is also the name of its sidebar section.
+  async function projectGuide() {
+    const ps = await listProjects();
+    return ps.filter((p) => !p.archived).map((p) => {
+      const d = parseDescription(p.name, p.description);
+      return { uuid: p.uuid, ...d, tags: [d.tag, ...d.children.map((c) => c.tag)] };
+    });
   }
 
   async function settingsUrl() {
@@ -119,13 +174,25 @@
     };
   }
 
-  // What needs work, from a snapshot: no project, wrong/missing section, missing name prefix.
-  function pending(snap) {
-    const out = { noProject: [], wrongSection: [], noPrefix: [] };
+  // What needs work, from a snapshot and projectGuide():
+  // - noProject:    conversation outside any project;
+  // - badTag:       title has no "[Tag] - " prefix, or the tag is not valid for its project
+  //                 (valid = the project label or one of its "Filhos");
+  // - wrongSection: not pinned and not in the section named after its tag.
+  // Sections listed in keepSections (default "Arquivo") are a deliberate choice: never flagged.
+  function pending(snap, guide, keepSections = ['Arquivo']) {
+    const byProject = Object.fromEntries(guide.map((g) => [g.project, g]));
+    const out = { noProject: [], badTag: [], wrongSection: [] };
     for (const c of snap.chats) {
       if (!c.project) { out.noProject.push(c); continue; }
-      if (!c.pinned && c.section !== sectionFor(c.project)) out.wrongSection.push(c);
-      if (!c.name.startsWith(c.project + ' - ')) out.noPrefix.push(c);
+      const g = byProject[c.project];
+      const t = parseTitle(c.name);
+      const validTags = g ? g.tags : [sectionFor(c.project)];
+      const tagOk = Boolean(t) && validTags.includes(t.tag);
+      if (!tagOk) out.badTag.push({ ...c, validTags });
+      if (c.pinned || keepSections.includes(c.section)) continue;
+      const expected = tagOk ? t.tag : sectionFor(c.project);
+      if (c.section !== expected) out.wrongSection.push({ ...c, expectedSection: expected });
     }
     return out;
   }
@@ -212,7 +279,7 @@
   }
 
   window.gapOrg = {
-    org, listChats, listProjects, setProjectDescription, sectionFor, snapshot, pending,
+    org, listChats, listProjects, setProjectDescription, sectionFor, parseTitle, parseDescription, projectGuide, snapshot, pending,
     readStart, readStarts, applyChatOps, assignSections,
     restoreSidebarStore, restoreChats,
   };

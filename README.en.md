@@ -73,7 +73,7 @@ A complete fictional example lives in [`examples/todo-api-rate-limit/`](./exampl
 | [`gap-create-skill`](./skills/gap-create-skill/SKILL.md) | Guided interview to create a new `gap-*` skill. |
 | [`gap-create-subagent`](./skills/gap-create-subagent/SKILL.md) | Creates subagents with least-privilege tools and a fitting model. |
 | [`gap-switch-claude`](./skills/gap-switch-claude/SKILL.md) | Switches the active Claude Code account via `cswap`. |
-| [`gap-organize-claude`](./skills/gap-organize-claude/SKILL.md) | Organizes claude.ai conversations: files each one into the right project (guided by project descriptions), into the matching sidebar section, and renames it `[Project] - topic`, with an approved plan first and a backup. |
+| [`gap-organize-claude`](./skills/gap-organize-claude/SKILL.md) | Organizes claude.ai conversations: files each one into the right project (guided by descriptions with "Filhos"/"Desempate" blocks), tags the title `[Parent] - topic` or `[Parent/Child] - topic` and moves it to the sidebar section named after the tag. Asks when two destinations fit, shows the plan first and keeps a backup. |
 
 ---
 

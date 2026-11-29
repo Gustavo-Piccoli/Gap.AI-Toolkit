@@ -71,7 +71,7 @@ Exemplo fictício completo em [`examples/todo-api-rate-limit/`](./examples/todo-
 | [`gap-create-skill`](./skills/gap-create-skill/SKILL.md) | Entrevista guiada para criar uma nova skill `gap-*`. |
 | [`gap-create-subagent`](./skills/gap-create-subagent/SKILL.md) | Cria subagentes com privilégio mínimo de tools e escolha de modelo. |
 | [`gap-switch-claude`](./skills/gap-switch-claude/SKILL.md) | Troca a conta ativa do Claude Code via `cswap`. |
-| [`gap-organize-claude`](./skills/gap-organize-claude/SKILL.md) | Organiza as conversas do claude.ai: põe cada conversa no projeto adequado (pelas descrições dos projetos), na seção equivalente da barra lateral e renomeia como `[Projeto] - assunto`, com plano aprovado antes e backup. |
+| [`gap-organize-claude`](./skills/gap-organize-claude/SKILL.md) | Organiza as conversas do claude.ai: põe cada conversa no projeto adequado (pelas descrições, com blocos "Filhos" e "Desempate"), etiqueta o título como `[Pai] - assunto` ou `[Pai/Filho] - assunto` e move para a seção com o nome da etiqueta. Pergunta quando há dúvida entre dois destinos, mostra o plano antes e faz backup. |
 
 ---
 
