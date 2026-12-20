@@ -1,6 +1,7 @@
 ---
 name: gap-switch-claude
-description: Troca a conta ativa do Claude Code rodando `cswap switch` (rotaciona para a próxima conta gerenciada pelo Multi-Account Switcher). Use sempre que o usuário pedir para trocar, alternar ou rotacionar a conta do Claude (ex.: "troca de conta", "muda a conta do claude", "switch claude", "acabou a quota, troca a conta").
+description: >-
+  Troca a conta ativa do Claude Code rodando `cswap switch` (rotaciona para a próxima conta gerenciada pelo Multi-Account Switcher). Use sempre que o usuário pedir para trocar, alternar ou rotacionar a conta do Claude (ex.: "troca de conta", "muda a conta do claude", "switch claude", "acabou a quota, troca a conta").
 ---
 
 # gap-switch-claude
