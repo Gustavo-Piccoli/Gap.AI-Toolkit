@@ -5,26 +5,11 @@
 
 > **Language / Idioma:** [Português (PT-BR)](./README.md) | **English**
 
-**What it is:** an engineering toolkit for AI coding agents: working rules in one universal `AGENTS.md`, 13 `gap-*` skills, and a custom MCP server (`review-hub`) that lets two agents review each other's code.
+**What it is:** an engineering toolkit for AI coding agents: working rules in one universal `AGENTS.md` and 13 `gap-*` skills.
 **Who it's for:** developers using **Claude Code** and/or **Google Antigravity** on **Windows** who want the same rules and skills in both clients without copying files around.
 **In 2 minutes:** clone the repo, run `scripts\Setup-Environment.ps1`, then type `/gap-create-plan <what you want to build>` in Claude Code.
 
-![review-hub demo: one agent files a finding, another replies and the thread is read back](docs/assets/demo.gif)
-
 > The skill instructions and the rules file are mostly written in Portuguese (PT-BR); the plans and reports they generate, the docs and the examples are in English.
-
----
-
-## Highlight: the `review-hub` MCP server
-
-The most verifiable code in this repo is [`mcp/review-hub/review_hub.py`](./mcp/review-hub/review_hub.py), a Python **Model Context Protocol** server built on `MCPServer` from the `mcp` 2.x SDK. It gives two agents (for example, Claude Code as implementer and Antigravity as reviewer) a shared review thread through 4 tools: register a finding, reply, read and clear.
-
-- **Safe with concurrent agents:** cross-process file lock (Windows and POSIX) and atomic writes (`tempfile` + `fsync` + `os.replace`).
-- **No silent data loss:** corrupted JSON raises an explicit error and the file is left untouched.
-- **Configurable:** storage path via the `REVIEW_HUB_STORAGE` environment variable.
-- **Tested:** 16 pytest tests, including concurrent writers (threads and processes); CI runs on Ubuntu (Python 3.10 and 3.13) and Windows.
-
-Docs: [server README (PT-BR)](./mcp/review-hub/README.md) · [JSON format](./docs/review-hub-format.md) · [sample thread](./examples/todo-api-rate-limit/review-thread.json).
 
 ---
 
@@ -60,7 +45,7 @@ flowchart LR
 | [`gap-execute-plan`](./skills/gap-execute-plan/SKILL.md) | Executes an approved plan by dispatching one subagent per task and updating the checklist. |
 | [`gap-finish-plan`](./skills/gap-finish-plan/SKILL.md) | Reviews the implementation against the plan, runs the tests and writes a findings report. |
 
-A complete fictional example lives in [`examples/todo-api-rate-limit/`](./examples/todo-api-rate-limit/): the [plan](./examples/todo-api-rate-limit/plano-todo-api-rate-limit.md), the [review report](./examples/todo-api-rate-limit/revisao-todo-api-rate-limit-v1.md) and the [review-hub thread](./examples/todo-api-rate-limit/review-thread.json).
+A complete fictional example lives in [`examples/todo-api-rate-limit/`](./examples/todo-api-rate-limit/): the [plan](./examples/todo-api-rate-limit/plano-todo-api-rate-limit.md) and the [review report](./examples/todo-api-rate-limit/revisao-todo-api-rate-limit-v1.md).
 
 ### Other skills
 
@@ -83,11 +68,10 @@ A complete fictional example lives in [`examples/todo-api-rate-limit/`](./exampl
 | :--- | :--- |
 | `rules/AGENTS.md` | [superpowers](https://github.com/obra/superpowers) (Claude Code plugin) |
 | The 13 `gap-*` skills | [mattpocock/skills](https://github.com/mattpocock/skills) |
-| The `review-hub` MCP server | `skill-creator` and `modern-web-guidance` from [anthropics/claude-plugins-official](https://github.com/anthropics/claude-plugins-official) |
-| `scripts/` (bootstrap, workspace linking, sensitive-data scanner, hook) | graphify (`graphifyy` on PyPI), used by the "Graphify First" rule |
-| `adapters/` (configuration templates) | [spec-kit](https://github.com/github/spec-kit) and agentchattr, used by `gap-fluxo` |
+| `scripts/` (bootstrap, workspace linking, sensitive-data scanner, hook) | `skill-creator` and `modern-web-guidance` from [anthropics/claude-plugins-official](https://github.com/anthropics/claude-plugins-official) |
+| `adapters/` (configuration templates) | graphify (`graphifyy` on PyPI), used by the "Graphify First" rule |
+| | [spec-kit](https://github.com/github/spec-kit) and agentchattr, used by `gap-fluxo` |
 | | caveman (compressed-output skill) and `cswap` (account switcher), used by `gap-switch-claude` |
-| | [MCP Python SDK](https://github.com/modelcontextprotocol/python-sdk) (`MCPServer`, 2.x), the base of `review-hub` |
 
 The catalog of what the bootstrap expects to find is [`adapters/extensions.json`](./adapters/extensions.json); its descriptions come from the tools themselves.
 
@@ -95,21 +79,18 @@ The catalog of what the bootstrap expects to find is [`adapters/extensions.json`
 
 ## Requirements
 
-The toolkit is **Windows-first**: the bootstrap relies on Directory Junctions and Windows paths. `review-hub` and the scanner run on any OS.
+The toolkit is **Windows-first**: the bootstrap relies on Directory Junctions and Windows paths. The scanner runs on any OS.
 
 - Windows 10/11 with **Windows PowerShell 5.1** or **PowerShell 7+**
 - **Git for Windows** (the `pre-commit` hook runs in its `sh`)
-- **Python 3.10+**
 - **Claude Code** and/or **Google Antigravity** (`agy`)
-- Optional: the third-party plugins and tools above, for the skills that depend on them
+- Optional: the third-party plugins and tools above, for the skills that depend on them (graphify and agentchattr need Python)
 
 ## Installation
 
 ```powershell
 git clone https://github.com/Gustavo-Piccoli/Gap.AI-Toolkit.git
 cd Gap.AI-Toolkit
-python -m venv mcp\review-hub\.venv
-mcp\review-hub\.venv\Scripts\python -m pip install -r mcp\review-hub\requirements.txt
 powershell -ExecutionPolicy Bypass -File .\scripts\Setup-Environment.ps1
 ```
 
@@ -118,8 +99,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\Setup-Environment.ps1
 1. installs the `pre-commit` hook in this repository;
 2. creates Junctions for the `gap-*` skills in `~/.claude/skills`, `~/.gemini/config/skills` and `~/.agents/skills` (no admin rights needed) and removes orphaned ones; with `-RemoveLegacyGustavoSkills $true`, it also retires the legacy `gustavo-*` skills (real folders are moved to `skills-legacy-backup\<timestamp>`, next to the skills folder, instead of being deleted);
 3. generates `~/.claude/CLAUDE.md` importing `rules/AGENTS.md` and, if present, local overlays such as `~/.claude/CLAUDE.local.md` (the file is **rewritten**: if you already keep instructions in your `~/.claude/CLAUDE.md`, move them to an overlay first);
-4. syncs the Antigravity `user-preferences` plugin;
-5. registers `review-hub` in the root `mcpServers` of Claude Code (`~/.claude.json`) and Antigravity (`~/.gemini/config/mcp_config.json`), using the Python from `mcp\review-hub\.venv` when it exists.
+4. syncs the Antigravity `user-preferences` plugin.
 
 To make Antigravity also read the `CLAUDE.md` of every repository in a projects folder:
 
@@ -148,22 +128,13 @@ This repository lives on machines that also access employer environments, so it 
 Gap.AI-Toolkit/
 ├── rules/AGENTS.md                  # universal rules for the agents
 ├── skills/gap-*/                    # 13 skills (Claude Code and Antigravity)
-├── mcp/review-hub/                  # Python MCP server + tests + pyproject.toml
 ├── adapters/                        # configuration templates and extensions catalog
 ├── scripts/                         # bootstrap, workspace linking, scanner and hook
-├── docs/                            # review-hub format and JSON Schema
-├── examples/todo-api-rate-limit/    # fictional plan, review and thread
-└── .github/workflows/ci.yml         # ruff, pytest, PSScriptAnalyzer and secret scan
+├── examples/todo-api-rate-limit/    # fictional plan and review
+└── .github/workflows/ci.yml         # PSScriptAnalyzer and secret scan
 ```
 
 ## Development
-
-```bash
-cd mcp/review-hub
-pip install -e ".[dev]"
-python -m pytest -v
-ruff check . && ruff format --check .
-```
 
 ```powershell
 Invoke-ScriptAnalyzer -Path .\scripts -Recurse -Settings .\PSScriptAnalyzerSettings.psd1

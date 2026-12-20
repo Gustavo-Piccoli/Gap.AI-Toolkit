@@ -60,14 +60,12 @@ Todo agente despachado pelo coordenador deve receber um identificador explícito
 
 ### 2.4 Compressão de Contexto e Delegação de Leitura
 - Tarefas de alta leitura e baixa saída (varrer repositórios, mapear dependências, auditar chamadas, investigar documentação extensa) devem ser **delegadas a subagentes**, nunca executadas inline no contexto do coordenador.
-- O subagente deve retornar um resumo denso de no máximo **20 a 30 linhas**, ancorado em referências precisas (`arquivo:linha`, nome exato de símbolo, SHA de commit), **sem colar blocos extensos de código**. Se for indispensável produzir trechos de código ou relatórios longos, o subagente deve gravá-los em arquivo (ex.: `.orq/`) e retornar apenas o caminho.
+- O subagente deve retornar um resumo denso de no máximo **20 a 30 linhas**, ancorado em referências precisas (`arquivo:linha`, nome exato de símbolo, SHA de commit), **sem colar blocos extensos de código**. Se for indispensável produzir trechos de código ou relatórios longos, o subagente deve gravá-los em arquivo (ex.: `.claude/.orq/`) e retornar apenas o caminho.
 - Se um subagente encontrar uma ambiguidade de negócio ou arquitetura que não lhe cabe decidir, deve interromper a execução imediatamente e retornar `BLOQUEADO: <pergunta objetiva>`.
 
 ### 2.5 Debate Adversarial entre Agentes
 - **Proibido debater via troca direta de mensagens** entre agentes (o histórico cruzado cresce quadraticamente em consumo de tokens e induz ancoragem prematura).
-- Todo debate técnico ou revisão adversarial deve ocorrer por meio de:
-  1. **Arquivo dedicado em disco** (`.orq/debate-<tema>.md`), onde cada rodada de crítica utiliza um subagente revisor novo e descartável; ou
-  2. **Servidor MCP `review-hub`**, utilizando as ferramentas estruturadas `registrar_apontamento`, `responder_apontamento`, `ler_discussao` e `limpar_discussao`.
+- Todo debate técnico ou revisão adversarial deve ocorrer por meio de um **arquivo dedicado em disco** (`.claude/.orq/debate-<tema>.md`), onde cada rodada de crítica utiliza um subagente revisor novo e descartável.
 - **Limite máximo de 3 rodadas:** pontos que não convergirem em até 3 rodadas **não** devem ser forçados a um consenso artificial por insistência. Eles devem ser escalados ao usuário com as posições divergentes e seus argumentos claramente listados para decisão humana.
 
 ### 2.6 Gestão de Modelos, Créditos e Quota Externa (`agy`)
@@ -77,8 +75,8 @@ Todo agente despachado pelo coordenador deve receber um identificador explícito
 - **Refatorações mecânicas em massa:** quando uma etapa envolver apenas movimentação ou renomeação mecânica de muitos arquivos e namespaces, ofereça ao usuário a opção de executá-la diretamente pela IDE antes de gastar tokens com edições repetitivas.
 - **Uso de quota externa via Antigravity CLI (`agy`):**
   - Leituras pesadas de código com resposta curta podem ser delegadas ao `agy` para preservar a quota principal para decisão e escrita.
-  - **Sempre redirecione a saída para arquivo:** `agy -p "..." > .orq/relatorio-<nome>.md`. Nunca permita que a saída bruta do CLI caia diretamente no contexto do agente chamador.
-  - Padrão recomendado: um subagente invoca o `agy`, lê o relatório gerado em `.orq/` e devolve até 20 linhas sintetizadas ao coordenador. O `agy` atua estritamente como leitor e analista — não decide arquitetura nem edita código.
+  - **Sempre redirecione a saída para arquivo:** `agy -p "..." > .claude/.orq/relatorio-<nome>.md`. Nunca permita que a saída bruta do CLI caia diretamente no contexto do agente chamador.
+  - Padrão recomendado: um subagente invoca o `agy`, lê o relatório gerado em `.claude/.orq/` e devolve até 20 linhas sintetizadas ao coordenador. O `agy` atua estritamente como leitor e analista — não decide arquitetura nem edita código.
 
 ---
 
@@ -119,13 +117,14 @@ No início de cada sessão (antes de explorar ou modificar qualquer repositório
   - Mantenha backlogs de dívida técnica ou planos futuros em documentos separados, sem referenciá-los ou misturá-los à descrição do estado atual.
 
 ### 4.4 Isolamento de Artefatos Locais de IA (`.git/info/exclude`)
-- Em repositórios de código compartilhados ou espelhados em servidores remotos, arquivos e diretórios de suporte a agentes (`/CLAUDE.md`, `/AGENTS.md`, `/.claude/`, `/.agents/`, `/.orq/`, `/graphify-out/`, `/plano-*.md`) devem permanecer fora do controle de versão usando **exclusivamente `.git/info/exclude`** (exclusão local por clone, com padrões ancorados na raiz `/`).
+- Em repositórios de código compartilhados ou espelhados em servidores remotos, arquivos e diretórios de suporte a agentes (`/CLAUDE.md`, `/AGENTS.md`, `/.claude/`, `/.agents/`, `/graphify-out/`, `/plano-*.md`) devem permanecer fora do controle de versão usando **exclusivamente `.git/info/exclude`** (exclusão local por clone, com padrões ancorados na raiz `/`).
 - **Nunca** adicione entradas de ferramental pessoal de IA ao `.gitignore` versionado de um projeto de aplicação, evitando poluir o histórico remoto com rastros de ferramentas locais.
 
 ### 4.5 Organização de Artefatos de Planejamento e Revisão
 - Planos e especificações do fluxo Superpowers devem ser gravados em `.claude/superpowers/specs/` e `.claude/superpowers/plans/`.
 - Relatórios de auditoria/revisão adversarial de planos ficam em `.claude/plan-reviews/` e relatórios de encerramento em `.claude/plan-finishes/`.
-- Artefatos temporários de orquestração, debates e saídas de CLI externo ficam em `.orq/`.
+- Artefatos temporários de orquestração, debates e saídas de CLI externo ficam em `.claude/.orq/`.
+- Pastas auxiliares, de controle ou de uso interno de agentes (orquestração, spec-kit, Superpowers, backlog, planos) ficam **sempre dentro de `.claude/`**, nunca na raiz do projeto. Se uma ferramenta usar a raiz por padrão, redirecione-a para `.claude/`.
 
 ---
 

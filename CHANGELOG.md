@@ -20,6 +20,10 @@ All notable changes to this project are documented here. The format follows [Kee
 - `Setup-Environment.ps1` no longer touches legacy `gustavo-*` skills by default; pass `-RemoveLegacyGustavoSkills $true` to retire them.
 - `gap-commit`, `gap-pr` and the commit reference of `gap-fluxo` handle two network scenarios in Git commands: they keep the proxy environment variables when the proxy comes from them, and bypass the proxy only when it comes from the Git configuration.
 
+### Removed
+- `review-hub` MCP server (`mcp/review-hub/`), with its storage format page and JSON Schema (`docs/`), demo GIF, sample thread, CI job and registration in `Setup-Environment.ps1` and `adapters/`. Agent debates in `rules/AGENTS.md` use files on disk only. The last version that ships the server is in the `deprecated` branch.
+- `Setup-Environment.ps1` does not unregister existing installs: run `claude mcp remove --scope user review-hub` and delete the `review-hub` entry from `~/.gemini/config/mcp_config.json`.
+
 ### Fixed
 - `Setup-Environment.ps1` escapes spaces (`\ `) in the `@import` of `rules/AGENTS.md` it writes to `~/.claude/CLAUDE.md`; Claude Code ends an import path at the first space, so the rules were silently not loaded when the clone lived in a folder with spaces in its path.
 - `Setup-Environment.ps1` registers `review-hub` in the root `mcpServers` of `~/.claude.json`; it used to insert it into the first project-scoped `mcpServers`, making the server available in a single folder only.

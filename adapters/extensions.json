@@ -74,12 +74,6 @@
   ],
   "mcpServers": [
     {
-      "name": "review-hub",
-      "type": "stdio",
-      "bundledPath": "mcp/review-hub/review_hub.py",
-      "description": "Servidor MCP local (MCPServer, mcp 2.x) para debates estruturados de Code Review multi-agente, persistindo threads em ~/.review_thread.json."
-    },
-    {
       "name": "agentchattr",
       "type": "http",
       "url": "http://127.0.0.1:8200/mcp",

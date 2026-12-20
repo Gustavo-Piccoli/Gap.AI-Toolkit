@@ -15,7 +15,7 @@ docs/superpowers/
 # Padrões sensíveis reais: ficam fora do repositório (só o .example é versionado)
 sensitive-patterns.txt
 
-# Python / MCP
+# Python
 __pycache__/
 *.py[cod]
 *.egg-info/
@@ -24,7 +24,6 @@ venv/
 .pytest_cache/
 .ruff_cache/
 .coverage
-.review_thread.json
 
 # Ambiente e logs
 .env
