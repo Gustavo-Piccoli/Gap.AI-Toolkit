@@ -1,6 +1,7 @@
 ---
 name: gap-pr
-description: Cria a Pull Request da branch atual (Azure DevOps ou GitHub) com título em Conventional Commits e descrição estruturada, gerados a partir do diff e dos commits contra a branch base do repositório. Por padrão abre a PR; quando o usuário deixa claro que quer só o texto, gera título e descrição para ele criar a PR manualmente. Use sempre que o usuário pedir para abrir, criar, preparar ou redigir uma PR (ex.: "cria a PR", "abre a PR", "prepara a PR", "gera a descrição da PR", "monta o título da PR"), mesmo sem citar a skill pelo nome.
+description: >-
+  Cria a Pull Request da branch atual (Azure DevOps ou GitHub) com título em Conventional Commits e descrição estruturada, gerados a partir do diff e dos commits contra a branch base do repositório. Por padrão abre a PR; quando o usuário deixa claro que quer só o texto, gera título e descrição para ele criar a PR manualmente. Use sempre que o usuário pedir para abrir, criar, preparar ou redigir uma PR (ex.: "cria a PR", "abre a PR", "prepara a PR", "gera a descrição da PR", "monta o título da PR"), mesmo sem citar a skill pelo nome.
 ---
 
 # gap-pr
@@ -13,13 +14,26 @@ Você cria a Pull Request da branch atual. O título e a descrição saem das mu
 - **Só o texto:** use só quando o pedido deixar claro que o usuário vai criar a PR manualmente. Exemplos: "só a descrição", "só o texto", "não cria a PR", "eu abro a PR", "gera a descrição que eu colo". Nesse modo, as etapas 7 a 9 não rodam: depois da etapa 6, vá direto ao reporte (etapa 10).
 - Na dúvida, siga o padrão (criar). O usuário pode pedir o modo "só o texto" explicitamente.
 
-## 0.1 Contorno de rede para comandos que tocam o remoto
+## 0.1 Regra de rede para comandos que tocam o remoto
 
-O ambiente injeta `NO_PROXY`/`HTTP_PROXY`/`HTTPS_PROXY`, e as variantes minúsculas, com `dev.azure.com` na lista de exceção do proxy. Com isso o `git` tenta conexão direta, que o firewall corporativo bloqueia. Em todo comando `git` que toca o remoto (`fetch`, `push`, `remote show`), prefixe com:
+Atrás de proxy corporativo, o proxy pode chegar ao `git` de duas formas, e cada uma pede o tratamento oposto:
+
+- **Proxy na configuração do Git** (`http.proxy`): o ambiente também pode injetar `NO_PROXY`/`HTTP_PROXY`/`HTTPS_PROXY`, e as variantes minúsculas, com o host do remoto na lista de exceção. O `git` então tenta conexão direta, que o firewall corporativo bloqueia. É preciso **remover** as variáveis do comando.
+- **Proxy só nas variáveis de ambiente** (sem `http.proxy` em nenhum nível de configuração): as variáveis são o único caminho até o remoto. É preciso **mantê-las**.
+
+Antes de todo comando `git` que toca o remoto (`fetch`, `push`, `remote show`), descubra o cenário:
 
 ```
-env -u NO_PROXY -u HTTP_PROXY -u HTTPS_PROXY -u no_proxy -u http_proxy -u https_proxy <comando git>
+git config --get-urlmatch http.proxy "$(git remote get-url origin)"
 ```
+
+- **Com resultado:** prefixe o comando com
+  ```
+  env -u NO_PROXY -u HTTP_PROXY -u HTTPS_PROXY -u no_proxy -u http_proxy -u https_proxy <comando git>
+  ```
+- **Sem resultado:** rode o comando normalmente, mantendo as variáveis.
+
+Se o comando falhar por conectividade (não por autenticação nem conflito), tente **uma vez** no outro modo antes de reportar o erro ao usuário. O `gh` e as chamadas à API do Azure DevOps usam as variáveis de ambiente como estão.
 
 ## 1. Levantar a branch atual e a branch base
 
@@ -27,10 +41,10 @@ Rode `git branch --show-current` para identificar a branch atual. Se ela for a p
 
 Detecte a branch base (padrão) do repositório dinamicamente, sem assumir um nome fixo:
 1. Se o remoto for GitHub e o `gh` CLI estiver disponível e autenticado, rode `gh repo view --json defaultBranchRef -q .defaultBranchRef.name`.
-2. Senão, use `git remote show origin` (com o contorno de rede) e extraia o nome da linha `HEAD branch:`.
+2. Senão, use `git remote show origin` (seguindo a regra de rede do item 0.1) e extraia o nome da linha `HEAD branch:`.
 3. Se nenhuma das duas funcionar, avise o usuário e peça a branch base. Não assuma um nome por conta própria.
 
-Rode `git fetch origin <branch_base>` (com o contorno de rede) para comparar com a versão atual da base. Nunca faça merge, rebase nem checkout.
+Rode `git fetch origin <branch_base>` (seguindo a regra de rede do item 0.1) para comparar com a versão atual da base. Nunca faça merge, rebase nem checkout.
 
 ## 2. Levantar as mudanças da branch
 
@@ -76,7 +90,7 @@ O título **não** entra no limite; só a descrição.
 
 1. Rode `git status -sb` e confira se a branch tem upstream e se está à frente do remoto (`ahead`).
 2. Se a branch não existe no remoto, ou se há commits locais que não estão no remoto, **pare e pergunte** ao usuário se pode dar push. Não faça push sozinho. Com o aceite:
-   - use `git push` (ou `git push -u origin <branch_atual>`, se não houver upstream), com o contorno de rede;
+   - use `git push` (ou `git push -u origin <branch_atual>`, se não houver upstream), seguindo a regra de rede do item 0.1;
    - nunca use `--force`.
 3. Se houver alterações não commitadas, avise o usuário: elas **não** entram na PR. Não as commite.
 

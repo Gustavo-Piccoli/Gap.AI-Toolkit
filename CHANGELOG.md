@@ -18,6 +18,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - Installation docs create a virtual environment in `mcp/review-hub/.venv`, and `Setup-Environment.ps1` prefers its Python for `review-hub`, warning when the selected interpreter lacks the `mcp` package.
 - README documents that `Setup-Environment.ps1` rewrites `~/.claude/CLAUDE.md`, so existing instructions belong in an overlay.
 - `Setup-Environment.ps1` no longer touches legacy `gustavo-*` skills by default; pass `-RemoveLegacyGustavoSkills $true` to retire them.
+- `gap-commit`, `gap-pr` and the commit reference of `gap-fluxo` handle two network scenarios in Git commands: they keep the proxy environment variables when the proxy comes from them, and bypass the proxy only when it comes from the Git configuration.
 
 ### Fixed
 - `Setup-Environment.ps1` escapes spaces (`\ `) in the `@import` of `rules/AGENTS.md` it writes to `~/.claude/CLAUDE.md`; Claude Code ends an import path at the first space, so the rules were silently not loaded when the clone lived in a folder with spaces in its path.
